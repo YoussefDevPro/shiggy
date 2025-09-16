@@ -1,0 +1,9 @@
+[package]
+name = "shiggy"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ratatui = { version = "0.29.0", features = ["crossterm"] }
+crossterm = "0.27.0"
+ansi-to-tui = "7.0.0"
