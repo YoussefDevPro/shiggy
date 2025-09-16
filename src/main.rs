@@ -6,7 +6,7 @@ use crossterm::{
 };
 use ratatui::{
     backend::{Backend, CrosstermBackend},
-    layout::{Alignment, Constraint, Direction, Layout},
+    layout::{Constraint, Direction, Layout},
     widgets::{Block, Borders, Paragraph},
     Terminal,
 };
@@ -17,16 +17,16 @@ use std::{
 };
 
 const FRAMES: [&str; 10] = [
-    include_str!("../frames/1.trans"), // universal ansi extension file :3c
-    include_str!("../frames/2.trans"),
-    include_str!("../frames/3.trans"),
-    include_str!("../frames/4.trans"),
-    include_str!("../frames/5.trans"),
-    include_str!("../frames/6.trans"),
-    include_str!("../frames/7.trans"),
-    include_str!("../frames/8.trans"),
-    include_str!("../frames/9.trans"),
-    include_str!("../frames/10.trans"),
+    include_str!("../frames/1_optimized.trans"), // universal ansi extension file :3c
+    include_str!("../frames/2_optimized.trans"),
+    include_str!("../frames/3_optimized.trans"),
+    include_str!("../frames/4_optimized.trans"),
+    include_str!("../frames/5_optimized.trans"),
+    include_str!("../frames/6_optimized.trans"),
+    include_str!("../frames/7_optimized.trans"),
+    include_str!("../frames/8_optimized.trans"),
+    include_str!("../frames/9_optimized.trans"),
+    include_str!("../frames/10_optimized.trans"),
 ];
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -54,30 +54,48 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 fn run_app<B: Backend>(terminal: &mut Terminal<B>) -> io::Result<()> {
+    let mut max_width = 0;
+    let mut max_height = 0;
+
+    for frame_str in FRAMES.iter() {
+        let text = frame_str.into_text().unwrap();
+        max_width = max_width.max(text.width());
+        max_height = max_height.max(text.height());
+    }
+
     let mut last_tick = Instant::now();
-    let tick_rate = Duration::from_millis(20);
+    let tick_rate = Duration::from_millis(25);
     let mut frame_index = 0;
 
     loop {
         terminal.draw(|f| {
             let text = FRAMES[frame_index].into_text().unwrap();
-            let frame_height = text.height() as u16;
-            let term_height = f.area().height;
-            let v_padding = (term_height.saturating_sub(frame_height)) / 2;
 
-            let chunks = Layout::default()
+            let term_height = f.area().height;
+            let v_padding = (term_height.saturating_sub(max_height as u16)) / 2;
+            let v_chunks = Layout::default()
                 .direction(Direction::Vertical)
                 .constraints([
                     Constraint::Length(v_padding),
-                    Constraint::Length(frame_height),
+                    Constraint::Length(max_height as u16),
                     Constraint::Min(0),
                 ])
                 .split(f.area());
 
-            let paragraph = Paragraph::new(text)
-                .block(Block::default().borders(Borders::NONE))
-                .alignment(Alignment::Center);
-            f.render_widget(paragraph, chunks[1]);
+            // Horizontal centering
+            let term_width = f.area().width;
+            let h_padding = (term_width.saturating_sub(max_width as u16)) / 2;
+            let h_chunks = Layout::default()
+                .direction(Direction::Horizontal)
+                .constraints([
+                    Constraint::Length(h_padding),
+                    Constraint::Length(max_width as u16),
+                    Constraint::Min(0),
+                ])
+                .split(v_chunks[1]);
+
+            let paragraph = Paragraph::new(text).block(Block::default().borders(Borders::NONE));
+            f.render_widget(paragraph, h_chunks[1]);
         })?;
 
         let timeout = tick_rate
