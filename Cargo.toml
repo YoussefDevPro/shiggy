@@ -2,6 +2,11 @@
 name = "shiggy"
 version = "0.1.0"
 edition = "2024"
+description = "everyones need this in his terminal :3"
+license = "MIT"
+readme = "README.md"
+keywords = ["animation", "terminal", "tui", "ratatui", "gif"]
+categories = ["command-line-utilities"]
 
 [dependencies]
 ratatui = { version = "0.29.0", features = ["crossterm"] }
